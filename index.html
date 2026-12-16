@@ -10,7 +10,28 @@
   </style>
 </head>
 <body>
-  <iframe src="/fox-web/" title="FoxFW"
+  <iframe id="site" src="/fox-web/" title="FoxFW"
           allow="usb; serial; clipboard-read; clipboard-write"></iframe>
+  <script>
+  (function(){
+    var f = document.getElementById("site");
+    function wire(){
+      var d;
+      try { d = f.contentWindow.document; } catch(e){ return; }
+      d.addEventListener("click", function(e){
+        var a = e.target.closest && e.target.closest("a");
+        if(!a) return;
+        var href = a.getAttribute("href");
+        if(!href || href.charAt(0) === "#") return;
+        var u;
+        try { u = new URL(a.href, f.contentWindow.location.href); } catch(err){ return; }
+        if(u.origin !== location.origin) return;
+        e.preventDefault();
+        window.top.location.href = u.href;
+      }, true);
+    }
+    f.addEventListener("load", wire);
+  })();
+  </script>
 </body>
 </html>
